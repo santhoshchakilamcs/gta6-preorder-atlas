@@ -1,0 +1,10 @@
+node_modules
+dist
+server/data/*.duckdb*
+*.tsbuildinfo
+.env
+ml/.venv
+__pycache__
+.claude/
+.DS_Store
+ml/.venv/

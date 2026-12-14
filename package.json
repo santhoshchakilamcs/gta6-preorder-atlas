@@ -1,0 +1,20 @@
+{
+  "name": "gta6-preorder-atlas",
+  "private": true,
+  "type": "module",
+  "workspaces": ["shared", "server", "client"],
+  "scripts": {
+    "ingest": "npm run ingest -w server",
+    "forecast": "ml/.venv/bin/python ml/run.py",
+    "forecast:setup": "python3 -m venv ml/.venv && ml/.venv/bin/pip install -r ml/requirements.txt",
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm:dev -w server\" \"npm:dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "test": "npm test -w server",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "9.0.1",
+    "typescript": "5.6.3"
+  }
+}
