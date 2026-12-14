@@ -92,6 +92,7 @@ code { font-family: var(--f-mono); font-size: 0.92em; }
 /* sections */
 main { min-height: 60vh; }
 section { padding-block: 3rem 0.5rem; scroll-margin-top: 140px; }
+#fc-chart { scroll-margin-top: 120px; }
 .sec-head { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: end; margin-bottom: 1.3rem; }
 .sec-num { font-family: var(--f-display); font-weight: 900; font-size: 3.4rem; line-height: 0.8; color: var(--accent); grid-row: span 2; }
 .sec-head h2 { font-family: var(--f-display); font-weight: 700; font-size: 2.1rem; text-transform: uppercase; line-height: 1; }
@@ -179,7 +180,7 @@ tbody tr.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 footer { border-top: 1px solid var(--line); margin-top: 3rem; padding-block: 1.6rem 2.4rem; color: var(--muted); font-size: 13px; }
 footer p { max-width: 86ch; margin: 0.3rem 0; }
 
-@media (max-width: 700px) { .status { margin-left: 0; } section { scroll-margin-top: 220px; } }
+@media (max-width: 700px) { .status { margin-left: 0; } section { scroll-margin-top: 220px; } #fc-chart { scroll-margin-top: 200px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
 .empty { display: grid; place-items: center; color: var(--muted); font-size: 13px; border: 1px dashed var(--line); border-radius: 8px; }
 .nomatch { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 1.5rem; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }

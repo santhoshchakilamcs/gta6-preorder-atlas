@@ -177,7 +177,7 @@ export function Forecast({ filters, themeKey }: { filters: Filters; themeKey: st
           ) : <Skeleton h={420} />}
         </Panel>
 
-        <Panel span={12} title="Forecast vs. actual, out of sample" question="Each shaded window is one fold. The models were trained only on data to the left of it. The band is the 80% interval of the first picked model."
+        <Panel id="fc-chart" span={12} title="Forecast vs. actual, out of sample" question="Each shaded window is one fold. The models were trained only on data to the left of it. The band is the 80% interval of the first picked model."
           loading={series.isPlaceholderData}
           actions={<Seg label="Scale" value={yScale} onChange={setYScale} options={[['log', 'Log'], ['lin', 'Linear']]} />}
           legend={<>
@@ -234,10 +234,15 @@ export function Forecast({ filters, themeKey }: { filters: Filters; themeKey: st
           </>}
         </Panel>
 
-        <Panel span={12} title="Which model wins where" question="Skill of every model on every segment in the chosen window. Blue beats seasonal naive, orange loses to it. ★ marks each segment's winner."
-          hint="Click a cell to open that segment and chart that model">
-          {s ? <Sized>{(w) => <SegmentMatrix width={w} summary={s} foldIds={foldIds} segment={segment} themeKey={themeKey}
-            onSelect={(seg, model) => { setSegment(seg); setPicked([model, 'snaive']); }} />}</Sized> : <Skeleton h={480} />}
+        <Panel span={12} title="Which model wins where" question="Skill of every model on every segment in the chosen window. Blue beats seasonal naive, orange loses to it. ★ marks each segment's winner. The highlighted row is the segment shown above, and the outlined cell is the model being charted."
+          hint="Click a cell to switch the leaderboard and charts above to that segment and model">
+          {s ? <Sized>{(w) => <SegmentMatrix width={w} summary={s} foldIds={foldIds} segment={segment} model={chosen[0]} themeKey={themeKey}
+            onSelect={(seg, model) => {
+              setSegment(seg);
+              setPicked(model === 'snaive' ? ['snaive'] : [model, 'snaive']);
+              // The click changes panels above this one, so bring the forecast chart into view.
+              requestAnimationFrame(() => document.getElementById('fc-chart')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
+            }} />}</Sized> : <Skeleton h={480} />}
         </Panel>
       </div>
     </section>
@@ -451,8 +456,8 @@ function ErrorTimeline({ width, summary, series, chosen, colorOf }: {
   );
 }
 
-function SegmentMatrix({ width, summary, foldIds, segment, themeKey, onSelect }: {
-  width: number; summary: ForecastSummary; foldIds: string[]; segment: string; themeKey: string; onSelect: (segment: string, model: string) => void;
+function SegmentMatrix({ width, summary, foldIds, segment, model, themeKey, onSelect }: {
+  width: number; summary: ForecastSummary; foldIds: string[]; segment: string; model: string; themeKey: string; onSelect: (segment: string, model: string) => void;
 }) {
   const cells = useMemo(() => {
     const pos = interpolateRgb(cssVar('--q1') || '#cde2fb', cssVar('--q4') || '#1c5cab');
@@ -467,13 +472,13 @@ function SegmentMatrix({ width, summary, foldIds, segment, themeKey, onSelect }:
           row: sg.id, col: r.id, value: v, label: width < 900 ? '' : `${v >= 0 ? '+' : ''}${v.toFixed(0)}`,
           color: v >= 0 ? pos(0.08 + 0.92 * t) : neg(0.25 + 0.75 * t), textDark: v >= 0 ? t < 0.55 : t < 0.7,
           active: sg.id === segment || undefined, winner: r.id === winner,
-          tip: { title: `${r.name} · ${sg.label}`, rows: [['Skill', signed(r.m.skill)], ['MAE', fmtMetric('mae', r.m.mae)], ['Bias', signed(r.m.bias)]] as [string, string][], hint: r.id === winner ? 'Best model for this segment' : 'Click to open' },
+          tip: { title: `${r.name} · ${sg.label}`, rows: [['Skill', signed(r.m.skill)], ['MAE', fmtMetric('mae', r.m.mae)], ['Bias', signed(r.m.bias)]] as [string, string][], hint: `${r.id === winner ? '★ Best model for this segment. ' : ''}Click to chart ${r.name} on ${sg.label} in the panels above` },
         };
       });
     });
     // themeKey re-reads the CSS colors when the theme flips.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [summary, foldIds, segment, themeKey, width]);
+  }, [summary, foldIds, themeKey, width]);
   const rows = summary.segments.map((s) => s.id);
   const cols = summary.models.map((m) => m.id);
   const label = new Map(summary.segments.map((s) => [s.id, s.label]));
@@ -481,7 +486,8 @@ function SegmentMatrix({ width, summary, foldIds, segment, themeKey, onSelect }:
     <div className="fc-matrix">
       <Heatmap rows={rows} cols={cols} width={width} cellH={28} labelW={width < 600 ? 92 : 128}
         rowLabel={(r) => label.get(r) ?? r} colLabel={(c) => SHORT[c] ?? c}
-        cells={cells.map((c) => ({ ...c, label: c.winner && c.label ? `★${c.label}` : c.label, active: undefined }))}
+        cells={cells.map((c) => ({ ...c, label: c.winner && c.label ? `★${c.label}` : c.label, active: undefined, selected: c.row === segment && c.col === model }))}
+        highlightRow={segment}
         onSelect={(r, c) => onSelect(r, c)} />
     </div>
   );

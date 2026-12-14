@@ -82,6 +82,7 @@ export function Sized({ children, minH }: { children: (w: number) => ReactNode; 
 interface PanelProps {
   title: string;
   question?: string;
+  id?: string;
   span?: 4 | 5 | 6 | 7 | 8 | 12;
   actions?: ReactNode;
   legend?: ReactNode;
@@ -90,9 +91,9 @@ interface PanelProps {
   hint?: string;
   children: ReactNode;
 }
-export function Panel({ title, question, span = 6, actions, legend, takeaway, loading, hint, children }: PanelProps) {
+export function Panel({ id, title, question, span = 6, actions, legend, takeaway, loading, hint, children }: PanelProps) {
   return (
-    <div className={`panel w${span}`} aria-busy={loading || undefined}>
+    <div id={id} className={`panel w${span}`} aria-busy={loading || undefined}>
       <div className="phead">
         <div>
           <h3>{title}</h3>

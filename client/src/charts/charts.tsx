@@ -134,10 +134,10 @@ export function Scatter({ data, width, height = 300, xFmt, yFmt, xLabel, yLabel,
 
 /* ---------- Heatmap (rows × cols) ---------- */
 
-export interface HeatCell { row: string; col: string; value: number; label: string; color: string; textDark: boolean; active?: boolean; tip: TipContent }
-export function Heatmap({ rows, cols, cells, width, rowLabel, colLabel, cellH = 46, labelW = 70, onSelect }: {
+export interface HeatCell { row: string; col: string; value: number; label: string; color: string; textDark: boolean; active?: boolean; selected?: boolean; tip: TipContent }
+export function Heatmap({ rows, cols, cells, width, rowLabel, colLabel, cellH = 46, labelW = 70, highlightRow, onSelect }: {
   rows: string[]; cols: string[]; cells: HeatCell[]; width: number; rowLabel: (r: string) => string; colLabel: (c: string) => string;
-  cellH?: number; labelW?: number; onSelect?: (row: string, col: string, additive: boolean) => void;
+  cellH?: number; labelW?: number; highlightRow?: string; onSelect?: (row: string, col: string, additive: boolean) => void;
 }) {
   const tip = useTipHandlers();
   if (cells.length === 0) return <Empty />;
@@ -147,7 +147,10 @@ export function Heatmap({ rows, cols, cells, width, rowLabel, colLabel, cellH = 
   return (
     <svg viewBox={`0 0 ${width} ${h}`} width={width} height={h}>
       {cols.map((c, j) => <text key={c} className="lbl" x={lw + j * cw + cw / 2} y={14} textAnchor="middle">{colLabel(c)}</text>)}
-      {rows.map((r, i) => <text key={r} className="nlbl" x={lw - 8} y={top + i * cellH + cellH / 2} dy=".35em" textAnchor="end">{rowLabel(r)}</text>)}
+      {highlightRow && rows.includes(highlightRow) && (
+        <rect x={1} y={top + rows.indexOf(highlightRow) * cellH - 1} width={width - 2} height={cellH + 2} rx={5} fill="var(--accent)" opacity={0.16} pointerEvents="none" />
+      )}
+      {rows.map((r, i) => <text key={r} className="nlbl" x={lw - 8} y={top + i * cellH + cellH / 2} dy=".35em" textAnchor="end" fontWeight={r === highlightRow ? 700 : undefined}>{rowLabel(r)}</text>)}
       {cells.map((c) => {
         const i = rows.indexOf(c.row), j = cols.indexOf(c.col);
         return (
@@ -157,6 +160,10 @@ export function Heatmap({ rows, cols, cells, width, rowLabel, colLabel, cellH = 
             <text x={lw + j * cw + cw / 2} y={top + i * cellH + cellH / 2} dy=".35em" textAnchor="middle" className="cell-lbl" fill={c.textDark ? '#111' : '#fff'}>{c.label}</text>
           </g>
         );
+      })}
+      {cells.filter((c) => c.selected).map((c) => {
+        const i = rows.indexOf(c.row), j = cols.indexOf(c.col);
+        return <rect key={`sel-${c.row}-${c.col}`} x={lw + j * cw} y={top + i * cellH} width={cw} height={cellH} rx={5} fill="none" stroke="var(--fg)" strokeWidth={2.5} pointerEvents="none" />;
       })}
     </svg>
   );
