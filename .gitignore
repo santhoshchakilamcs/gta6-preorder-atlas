@@ -8,3 +8,6 @@ __pycache__
 .claude/
 .DS_Store
 ml/.venv/
+
+dist-static
+client/static-data/

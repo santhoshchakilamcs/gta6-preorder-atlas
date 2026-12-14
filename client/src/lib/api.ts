@@ -28,7 +28,15 @@ interface Sections {
 }
 export type Section = keyof Sections;
 
+export const STATIC = import.meta.env.VITE_STATIC === '1';
+
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  if (STATIC) {
+    // Yield a frame so the previous view paints before a scan blocks the main thread.
+    await new Promise((r) => setTimeout(r, 0));
+    const { localApi } = await import('./local');
+    return localApi(url) as Promise<T>;
+  }
   const r = await fetch(url, { signal });
   if (!r.ok) {
     const body = (await r.json().catch(() => ({ error: r.statusText }))) as ApiError;

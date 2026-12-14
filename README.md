@@ -1,6 +1,6 @@
 # GTA VI Preorder Atlas
 
-An interactive, BI-style dashboard over the Kaggle *Ultimate Global GTA 6 Preorder Analytics* dataset (synthetic data). Every chart cross-filters every other chart, and each filter change runs live DuckDB queries over the full 2.5M-row daily file and 2.6M transactions.
+**[Live demo](https://claude.ai/artifact/3xBLpUiyBef4rtz4vbw37Z)** · An interactive, BI-style dashboard over the Kaggle *Ultimate Global GTA 6 Preorder Analytics* dataset (synthetic data). Every chart cross-filters every other chart, and each filter change runs live DuckDB queries over the full 2.5M-row daily file and 2.6M transactions.
 
 ![Executive overview: KPIs and the daily preorder timeline](docs/screenshots/01-overview.jpg)
 
@@ -88,6 +88,19 @@ npm run forecast         # writes server/data/forecasts.json and ml/results/lead
 ```
 
 The API reloads `forecasts.json` when it changes, so a re-run shows up without restarting the server.
+
+### Serverless build
+
+A copy that runs with no server. It is what the [live demo](https://claude.ai/artifact/3xBLpUiyBef4rtz4vbw37Z) uses.
+
+```bash
+npm run build:static     # exports the data, then builds client/dist-static/
+```
+
+- `scripts/export_static.py` packs the 2.5M daily rows into column arrays: day, country, platform×edition, retailer×channel, units, transactions and a cancellation-rate code. The file is about 7.9 MB gzipped and ships as base64 JSON. Revenue and VAT are rebuilt in the browser from a per-market price table.
+- `client/src/lib/local.ts` answers every `/api/*` route in the browser with the same response shapes, so the UI is unchanged. Each filter set's matching rows are cached, and one typed-array group-by loop feeds every chart. Its output matches the DuckDB API exactly on every number compared.
+- The one difference: the hour-of-day chart follows country, platform, edition and channel filters, but not date or retailer filters.
+- Serve `client/dist-static/` from any static host.
 
 ## Interaction model
 

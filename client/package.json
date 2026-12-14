@@ -1,6 +1,15 @@
 {
-  "name": "@atlas/client", "version": "1.0.0", "private": true, "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc -p . && vite build", "typecheck": "tsc -p .", "preview": "vite preview" },
+  "name": "@atlas/client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "typecheck": "tsc -p .",
+    "preview": "vite preview",
+    "build:static": "tsc -p . && VITE_STATIC=1 vite build && mkdir -p dist-static/static-data && cp static-data/*.json dist-static/static-data/ && cp ../server/data/forecasts.json dist-static/static-data/"
+  },
   "dependencies": {
     "@atlas/shared": "*",
     "@tanstack/react-query": "5.59.16",

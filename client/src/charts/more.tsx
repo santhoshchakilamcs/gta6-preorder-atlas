@@ -13,7 +13,7 @@ import { selectable, type SelectFn } from './charts';
 type CountryFeature = Feature<Geometry, { name: string }> & { id: string };
 let worldPromise: Promise<FeatureCollection<Geometry, { name: string }>> | null = null;
 function loadWorld() {
-  worldPromise ??= fetch('/world.json')
+  worldPromise ??= fetch(`${import.meta.env.BASE_URL}world.json`)
     .then((r) => r.json() as Promise<Topology<{ countries: GeometryCollection<{ name: string }> }>>)
     .then((t) => feature(t, t.objects.countries) as FeatureCollection<Geometry, { name: string }>);
   return worldPromise;

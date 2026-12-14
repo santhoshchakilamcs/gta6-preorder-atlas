@@ -22,7 +22,8 @@ function commit(next: ViewState) {
   const p = filtersToParams(next.filters);
   if (next.measure === 'g') p.set('m', 'g');
   const qs = p.toString();
-  history.pushState(null, '', qs ? `?${qs}` : location.pathname);
+  // Sandboxed frames (such as a hosted artifact) may refuse history changes; the view still works in memory.
+  try { history.pushState(null, '', qs ? `?${qs}` : location.pathname); } catch { /* keep in-memory state */ }
   emit();
 }
 

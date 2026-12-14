@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useMeta } from './lib/api';
+import { STATIC, useMeta } from './lib/api';
+import { progress } from './lib/local';
 import { useView } from './lib/store';
 import { FilterBar } from './components/FilterBar';
 import { ErrorNote, SectionBoundary, Seg, TooltipProvider } from './components/ui';
@@ -51,6 +52,17 @@ function useActiveSection() {
   return active;
 }
 
+/** First load. The static build downloads the packed 2.5M-row table, so it shows real progress. */
+function Loading() {
+  const [mb, setMb] = useState(0);
+  useEffect(() => {
+    const l = () => setMb(progress.bytes / 1e6);
+    progress.listeners.add(l);
+    return () => { progress.listeners.delete(l); };
+  }, []);
+  return <div className="loading" role="status">{STATIC ? `Loading 2.5M preorder rows into your browser… ${mb.toFixed(1)} MB` : 'Connecting to the analytics API…'}</div>;
+}
+
 /** Shown when the filters contradict each other (for example Region = Europe and Country = Japan). */
 function NoMatch({ filters }: { filters: Filters }) {
   const { data } = useSection('overview', filters);
@@ -91,7 +103,7 @@ export function App() {
 
       <main className="wrap">
         {meta.error && <ErrorNote error={meta.error} />}
-        {meta.isPending && <div className="loading">Connecting to the analytics API…</div>}
+        {meta.isPending && <Loading />}
         {meta.data && (
           <>
             <NoMatch filters={filters} />
@@ -111,7 +123,7 @@ export function App() {
 
       <footer><div className="wrap">
         <p><b>About the data.</b> A synthetic, modeled dataset from Kaggle (kuldeepjangra / ultimate-global-gta-6-preorder-analytics-dataset). It is not Rockstar Games or retailer data, and the figures are not real sales.</p>
-        <p><b>How it works.</b> A Fastify API runs DuckDB queries over the full 2.5M-row daily file and 2.6M transactions for every filter change. Units are <code>Preorder_Units</code> (reconciling to 6,993,209); revenue is units × VAT-inclusive final price. Source columns that repeat a country-day total on each row are de-duplicated rather than summed.</p>
+        <p><b>How it works.</b> {STATIC ? 'This build loads the full 2.5M-row daily table into your browser as packed typed arrays and recomputes every chart from it on each filter change; the hour-of-day chart ignores date and retailer filters.' : 'A Fastify API runs DuckDB queries over the full 2.5M-row daily file and 2.6M transactions for every filter change.'} Units are <code>Preorder_Units</code> (reconciling to 6,993,209); revenue is units × VAT-inclusive final price. Source columns that repeat a country-day total on each row are de-duplicated rather than summed.</p>
       </div></footer>
     </TooltipProvider>
   );
